@@ -16,16 +16,20 @@ endage = 100		# stops at 99
 [taxes]
 state_rate = 3
 
-# The default tax rates in fplan are for MFJ in 2023.  
-# For Single filers in 2023, uncomment the taxrates and stded lines below.
+# Federal tax rates and standard deductions are loaded automatically from
+# reference/taxes_federal.toml based on filing_status ("MFJ" or "Single").
+# filing_status = "MFJ"
+# state = "VA"
+
+# You can also override federal brackets manually if desired (2027 Single example):
 #taxrates = [[0,      10],
-#            [11000,  12],
-#            [44725,  22],
-#            [95375,  24],
-#            [182100, 32],
-#            [231250, 35],
-#            [578125, 37]]
-#stded = 13850            # standard deduction
+#            [12800,  12],
+#            [52025,  22],
+#            [109125, 24],
+#            [208325, 32],
+#            [264550, 35],
+#            [661375, 37]]
+#stded = 16600            # standard deduction
 
 
 # this section convers the working before retirement starts

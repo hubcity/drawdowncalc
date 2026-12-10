@@ -6,7 +6,7 @@ from ddcalc.core.data_loader import RMD
 # Subject to: A_ub * x <= b_ub -> Defined using PuLP constraints
 # Subject to: A_eq * x == b_eq -> Defined using PuLP constraints
 def prepare_pulp(args, S):
-    current_year = 2026
+    current_year = getattr(S, 'tax_year', 2027)
 
     # Define the problem
     prob = pulp.LpProblem("FinancialPlan", pulp.LpMaximize)
@@ -346,11 +346,11 @@ def prepare_pulp(args, S):
 
                 # 3. Piecewise concave upper envelope for applicable contribution percentages
                 aca_brackets = getattr(S, 'aca_brackets', [
-                    (0.066, "200"),
-                    (0.0752, "225"),
-                    (0.0844, "250"),
-                    (0.092, "275"),
-                    (0.0996, "400"),
+                    (0.0678, "200"),
+                    (0.0772, "225"),
+                    (0.0866, "250"),
+                    (0.0944, "275"),
+                    (0.1022, "400"),
                 ])
                 for rate, tag in aca_brackets:
                     prob += help[y] <= (S.aca['slcsp'] * i_mul - (rate * fed_agi[y]) / 12.0) + m_subsidy * (1 - aca_eligible[y]), f"ACA_Bracket_{tag}_{y}"
@@ -364,9 +364,9 @@ def prepare_pulp(args, S):
             prob += aca_payment[y] == 0, f"ACA_Payment_{y}"
 
         # 2. Medicare Base Payment
-        medicare_conf = getattr(S, 'medicare', {'enabled': True, 'part_b_base': 202.90, 'part_d_base': 0.0, 'supplemental': 0.0, 'covered': 2 if S.status == 'MFJ' else 1, 'enable_irmaa': True, 'irmaa_lookback': True})
+        medicare_conf = getattr(S, 'medicare', {'enabled': True, 'part_b_base': 209.40, 'part_d_base': 0.0, 'supplemental': 0.0, 'covered': 2 if S.status == 'MFJ' else 1, 'enable_irmaa': True, 'irmaa_lookback': True})
         if medicare_months > 0 and medicare_conf.get('enabled', True):
-            base_monthly = medicare_conf.get('part_b_base', 202.90) + medicare_conf.get('part_d_base', 0.0) + medicare_conf.get('supplemental', 0.0)
+            base_monthly = medicare_conf.get('part_b_base', 209.40) + medicare_conf.get('part_d_base', 0.0) + medicare_conf.get('supplemental', 0.0)
             med_covered = medicare_conf.get('covered', 2 if S.status == 'MFJ' else 1)
             prob += medicare_base[y] == (base_monthly * hc_i_mul) * med_covered * medicare_months, f"Medicare_Base_{y}"
         else:

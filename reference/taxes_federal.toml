@@ -1,98 +1,108 @@
+# Federal tax, ACA/FPL, and Medicare/IRMAA reference data for Tax Year 2027
+# Sources:
+#   - Federal brackets, standard deduction, capital gains: IRS Rev. Proc. 2026-35
+#   - FPL guidelines (used for 2027 ACA coverage): 2026 HHS Poverty Guidelines
+#   - ACA applicable percentage table: IRS Rev. Proc. 2026-26
+#   - Medicare Part B base & Part B/D IRMAA surcharges: CMS 2027 announcement
+
+tax_year = 2027
+
 [Federal_Single]
-standard_deduction = 16100
-standard_deduction_extra65 = 2000
+standard_deduction = 16600
+standard_deduction_extra65 = 2100
 brackets = [[0,      10],
-            [12400,  12],
-            [50400,  22],
-            [105700, 24],
-            [201775, 32],
-            [256225, 35],
-            [640600, 37]]
+            [12800,  12],
+            [52025,  22],
+            [109125, 24],
+            [208325, 32],
+            [264550, 35],
+            [661375, 37]]
 net_investment_income_threshold = 200_000
 
 capital_gains_taxrates = [[0,        0],
-               [49450,   15],
-               [545500,  20]]
+               [51050,   15],
+               [563200,  20]]
 
 
 [Federal_MFJ]
-standard_deduction = 32200
-standard_deduction_extra65 = 3200
+standard_deduction = 33200
+standard_deduction_extra65 = 3400
 brackets = [[0,      10],
-            [24800,  12],
-            [100800, 22],
-            [211400, 24],
-            [403550, 32],
-            [512450, 35],
-            [768700, 37]]
+            [25600,  12],
+            [104050, 22],
+            [218250, 24],
+            [416650, 32],
+            [529100, 35],
+            [793650, 37]]
 net_investment_income_threshold = 250_000
 
 capital_gains_taxrates = [[0,        0],
-               [98900,   15],
-               [613700,  20]]
+               [102100,  15],
+               [633600,  20]]
 
 
+# 2026 HHS Federal Poverty Guidelines (used by ACA Marketplace for 2027 coverage)
 [FPL]
-fpl = [[1,	15650],
-    [2,	21150],
-    [3,	26650],
-    [4,	32150],
-    [5,	37650],
-    [6,	43150],
-    [7,	48650],
-    [8,	54150]]
+fpl = [[1,	15960],
+    [2,	21640],
+    [3,	27320],
+    [4,	33000],
+    [5,	38680],
+    [6,	44360],
+    [7,	50040],
+    [8,	55720]]
 
 [FPL_AK]
-fpl = [[1,	19550],
-    [2,	26430],
-    [3,	33310],
-    [4,	40190],
-    [5,	47070],
-    [6,	53950],
-    [7,	60830],
-    [8,	67710]]
+fpl = [[1,	19950],
+    [2,	27050],
+    [3,	34150],
+    [4,	41250],
+    [5,	48350],
+    [6,	55450],
+    [7,	62550],
+    [8,	69650]]
 
 [FPL_HI]
-fpl = [[1,	17990],
-    [2,	24320],
-    [3,	30650],
-    [4,	36980],
-    [5,	43310],
-    [6,	49640],
-    [7,	55970],
-    [8,	62300]]
+fpl = [[1,	18360],
+    [2,	24890],
+    [3,	31420],
+    [4,	37950],
+    [5,	44480],
+    [6,	51010],
+    [7,	57540],
+    [8,	64070]]
 
 [ACA]
 fpl_cliff_multiplier = 4.0
-# [applicable_percentage_rate, bracket_fpl_label]
+# [applicable_percentage_rate, bracket_fpl_label] (IRS Rev. Proc. 2026-26)
 brackets = [
-    [0.066, "200"],
-    [0.0752, "225"],
-    [0.0844, "250"],
-    [0.092, "275"],
-    [0.0996, "400"]
+    [0.0678, "200"],
+    [0.0772, "225"],
+    [0.0866, "250"],
+    [0.0944, "275"],
+    [0.1022, "400"]
 ]
 
 [Medicare]
-part_b_base = 202.90
+part_b_base = 209.40
 part_d_base = 0.0
 
 [IRMAA_Single]
 # [threshold_over, monthly_part_b_surcharge, monthly_part_d_surcharge]
 brackets = [
-    [109000, 81.20, 14.50],
-    [137000, 202.90, 37.50],
-    [171000, 324.60, 60.40],
-    [205000, 446.30, 83.30],
-    [500000, 486.90, 91.00]
+    [112000, 83.70, 15.40],
+    [141000, 209.40, 39.70],
+    [177000, 335.00, 64.00],
+    [212000, 460.60, 88.30],
+    [500000, 502.40, 96.40]
 ]
 
 [IRMAA_MFJ]
 # [threshold_over, monthly_part_b_surcharge, monthly_part_d_surcharge]
 brackets = [
-    [218000, 81.20, 14.50],
-    [274000, 202.90, 37.50],
-    [342000, 324.60, 60.40],
-    [410000, 446.30, 83.30],
-    [750000, 486.90, 91.00]
+    [224000, 83.70, 15.40],
+    [282000, 209.40, 39.70],
+    [354000, 335.00, 64.00],
+    [424000, 460.60, 88.30],
+    [750000, 502.40, 96.40]
 ]

@@ -7,8 +7,8 @@ try:
 except ModuleNotFoundError:
     import tomli as tomllib
 
-# Required Minimal Distributions from IRA starting with age 73
-# last updated for 2024
+# Required Minimal Distributions from IRA starting with age 73 (or 75 per SECURE 2.0)
+# IRS Uniform Lifetime Table (unchanged for 2027)
 RMD = [27.4, 26.5, 25.5, 24.6, 23.7, 22.9, 22.0, 21.1, 20.2, 19.4,  # age 72-81
        18.5, 17.7, 16.8, 16.0, 15.2, 14.4, 13.7, 12.9, 12.2, 11.5,  # age 82-91
        10.8, 10.1,  9.5,  8.9,  8.4,  7.8,  7.3,  6.8,  6.4,  6.0,  # age 92-101
@@ -61,21 +61,22 @@ class Data:
             self.halfage = self.startage - 1.0
         self.endage = d.get('endage', max(96, self.startage+5)) + 1
 
-        # 2023 tax table (could predict it moves with inflation?)
-        # married joint at the moment, can override in config file
+        # 2027 federal tax table fallbacks (MFJ; loaded from reference/taxes_federal.toml when available)
         default_taxrates = [[0,      10],
-                            [22000,  12],
-                            [89450 , 22],
-                            [190750, 24],
-                            [364200, 32],
-                            [462500, 35],
-                            [693750, 37]]
-        default_stded = 27700
-        default_stded_extra65 = 3200
+                            [25600,  12],
+                            [104050, 22],
+                            [218250, 24],
+                            [416650, 32],
+                            [529100, 35],
+                            [793650, 37]]
+        default_stded = 33200
+        default_stded_extra65 = 3400
         default_state_taxrates = [[0, 0]]
         default_cg_taxrates = [[0,        0],
-                               [89250,   15],
-                               [553850,  20]]
+                               [102100,  15],
+                               [633600,  20]]
+
+        self.tax_year = 2027
 
         tmp_taxrates = default_taxrates
         tmp_state_taxrates = default_state_taxrates
@@ -115,6 +116,7 @@ class Data:
             try:
                 with open(federal_tax_file_path, 'rb') as f:
                     all_federal_data = tomllib.load(f)
+                self.tax_year = all_federal_data.get('tax_year', self.tax_year)
                 federal_data = all_federal_data.get(federal_section_key)
                 if federal_data:
                     logging.debug(f"Found federal tax data for filing status: {filing_status}")
@@ -136,6 +138,7 @@ class Data:
             if not all_federal_data and os.path.exists(federal_tax_file_path):
                  with open(federal_tax_file_path, 'rb') as f:
                     all_federal_data = tomllib.load(f)
+                 self.tax_year = all_federal_data.get('tax_year', self.tax_year)
 
         # --- State Tax Loading Logic ---
         if state_abbr: # state_abbr is defined if 'taxes' and 'state' are in config
@@ -188,26 +191,26 @@ class Data:
         aca_ref = all_federal_data.get('ACA', {}) if all_federal_data else {}
         self.aca_fpl_cliff = aca_ref.get('fpl_cliff_multiplier', 4.0)
         self.aca_brackets = aca_ref.get('brackets', [
-            [0.066, "200"],
-            [0.0752, "225"],
-            [0.0844, "250"],
-            [0.092, "275"],
-            [0.0996, "400"]
+            [0.0678, "200"],
+            [0.0772, "225"],
+            [0.0866, "250"],
+            [0.0944, "275"],
+            [0.1022, "400"]
         ])
 
         # --- Medicare & IRMAA Lookup ---
         medicare_ref = all_federal_data.get('Medicare', {}) if all_federal_data else {}
-        default_part_b = medicare_ref.get('part_b_base', 202.90)
+        default_part_b = medicare_ref.get('part_b_base', 209.40)
         default_part_d = medicare_ref.get('part_d_base', 0.0)
 
         irmaa_section_key = f"IRMAA_{self.status}"
         irmaa_data = all_federal_data.get(irmaa_section_key, all_federal_data.get('IRMAA_MFJ', {})) if all_federal_data else {}
         self.irmaa_brackets = irmaa_data.get('brackets', [
-            [109000 if self.status == 'Single' else 218000, 81.20, 14.50],
-            [137000 if self.status == 'Single' else 274000, 202.90, 37.50],
-            [171000 if self.status == 'Single' else 342000, 324.60, 60.40],
-            [205000 if self.status == 'Single' else 410000, 446.30, 83.30],
-            [500000 if self.status == 'Single' else 750000, 486.90, 91.00]
+            [112000 if self.status == 'Single' else 224000, 83.70, 15.40],
+            [141000 if self.status == 'Single' else 282000, 209.40, 39.70],
+            [177000 if self.status == 'Single' else 354000, 335.00, 64.00],
+            [212000 if self.status == 'Single' else 424000, 460.60, 88.30],
+            [500000 if self.status == 'Single' else 750000, 502.40, 96.40]
         ])
 
         default_medicare_covered = 2 if self.status == 'MFJ' else 1

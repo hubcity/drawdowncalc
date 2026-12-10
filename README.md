@@ -47,8 +47,11 @@ Instead of solving to maximize your spending floor, this option will solve for a
 ### --roth N
 Solves to maximize your spending floor while leaving at least N dollars, in inflation adjusted terms, in your Roth account at the end of your plan.
 
-### --bumpstart Y --bumptax T
-Use these options to model what would happen if all of the federal income tax bracket levels increased by T after Y years.  This program doesn't try to model what will happen when the TCJA expires.  You can get a rough approximation by using these options to model all of the tax brackets adding 3 (like 10% -> 13%, 12% -> 15%, 22% -> 25%, etc) in 2 years.  To do so you would use the options: --bumpstart 2 --bumptax 3
+### --pessimistic-taxes
+Simulates higher future taxes by growing tax bracket caps and standard deductions 1 percentage point slower than inflation.
+
+### --pessimistic-healthcare
+Simulates higher future healthcare costs by growing ACA and Medicare premiums 1 percentage point faster than inflation.
 
 ## Why
 This program adds some features that other progams lack, such as:
