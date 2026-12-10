@@ -10,6 +10,12 @@ tax_year = 2027
 [Federal_Single]
 standard_deduction = 16600
 standard_deduction_extra65 = 2100
+# OBBBA temporary senior bonus deduction (age 65+, tax years 2025-2028, not inflation-indexed)
+senior_bonus_deduction = 6000
+senior_bonus_phaseout_start = 75000
+senior_bonus_phaseout_rate = 0.06
+senior_bonus_start_year = 2025
+senior_bonus_end_year = 2028
 brackets = [[0,      10],
             [12800,  12],
             [52025,  22],
@@ -27,6 +33,12 @@ capital_gains_taxrates = [[0,        0],
 [Federal_MFJ]
 standard_deduction = 33200
 standard_deduction_extra65 = 3400
+# OBBBA temporary senior bonus deduction (both spouses 65+, tax years 2025-2028, not inflation-indexed)
+senior_bonus_deduction = 12000
+senior_bonus_phaseout_start = 150000
+senior_bonus_phaseout_rate = 0.12
+senior_bonus_start_year = 2025
+senior_bonus_end_year = 2028
 brackets = [[0,      10],
             [25600,  12],
             [104050, 22],

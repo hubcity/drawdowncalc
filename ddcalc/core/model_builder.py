@@ -71,6 +71,7 @@ def prepare_pulp(args, S):
 
     # Federal Tax Brackets
     std_deduction_amount = pulp.LpVariable.dicts("Std_Deduction_Amount", years_retire, lowBound=0)
+    senior_bonus_amount = pulp.LpVariable.dicts("Senior_Bonus_Deduction", years_retire, lowBound=0)
     tax_bracket_amount = pulp.LpVariable.dicts("Tax_Bracket_Amount", [(y,j) for y in years_retire for j in range(len(S.taxtable))], lowBound=0)
 
     # State Tax Brackets
@@ -215,7 +216,24 @@ def prepare_pulp(args, S):
         # --- Non-investment Income Tax Calculations ---
         # Limit amounts in std deduction and brackets
         extra_deduction = S.stded_extra65 if age >= 65 else 0
-        prob += std_deduction_amount[y] <= (S.stded+extra_deduction) * tax_i_mul, f"MaxStdDed_{y}"
+
+        # OBBBA temporary senior bonus deduction (age 65+, statutory 2025-2028, MAGI phase-out)
+        cal_year = current_year + y
+        sb_max = getattr(S, 'senior_bonus_deduction', 0)
+        sb_start = getattr(S, 'senior_bonus_start_year', 2025)
+        sb_end = getattr(S, 'senior_bonus_end_year', 2028)
+        sb_thresh = getattr(S, 'senior_bonus_phaseout_start', 0)
+        sb_rate = getattr(S, 'senior_bonus_phaseout_rate', 0.0)
+        if age >= 65 and sb_max > 0 and sb_start <= cal_year <= sb_end:
+            sb_eligible = pulp.LpVariable(f"Senior_Bonus_Eligible_{y}", cat=pulp.LpBinary)
+            m_sb_agi = S.income_ceiling[y] if S.income_ceiling[y] < 50_000_000 else 50_000_000
+            m_sb = sb_rate * m_sb_agi
+            prob += senior_bonus_amount[y] <= sb_max * sb_eligible, f"SeniorBonusMax_{y}"
+            prob += senior_bonus_amount[y] <= sb_max - sb_rate * (fed_agi[y] - sb_thresh) + m_sb * (1 - sb_eligible), f"SeniorBonusPhaseout_{y}"
+        else:
+            prob += senior_bonus_amount[y] == 0, f"SeniorBonusZero_{y}"
+
+        prob += std_deduction_amount[y] <= (S.stded + extra_deduction) * tax_i_mul + senior_bonus_amount[y], f"MaxStdDed_{y}"
 
         # How much of the standard deduction is taken up by the non_investment_income?
         add_min_constraints(prob, standard_deduction_vars[y, 'income_portion'], std_deduction_amount[y], ordinary_income[y], M, f"StdDedIncomePortion_{y}")

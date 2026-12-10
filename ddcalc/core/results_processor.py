@@ -22,6 +22,7 @@ def retrieve_results(args, S, prob):
             'nii': S.nii, 
             'standard_deduction': S.stded, 
             'standard_deduction_extra65': S.stded_extra65,
+            'senior_bonus_deduction': getattr(S, 'senior_bonus_deduction', 0),
             'irmaa_brackets': getattr(S, 'irmaa_brackets', [])
         },
         'medicare': getattr(S, 'medicare', {}),

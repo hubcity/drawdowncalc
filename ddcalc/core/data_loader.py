@@ -85,6 +85,11 @@ class Data:
         self.state_status = None
         self.stded = default_stded
         self.stded_extra65 = default_stded_extra65
+        self.senior_bonus_deduction = 12000
+        self.senior_bonus_phaseout_start = 150000
+        self.senior_bonus_phaseout_rate = 0.12
+        self.senior_bonus_start_year = 2025
+        self.senior_bonus_end_year = 2028
         self.state_stded = default_stded
         self.state_taxes_ss = True
         self.state_taxes_retirement_income = True
@@ -124,6 +129,11 @@ class Data:
                     tmp_taxrates = federal_data.get('brackets', tmp_taxrates)
                     self.stded = federal_data.get('standard_deduction', self.stded)
                     self.stded_extra65 = federal_data.get('standard_deduction_extra65', self.stded_extra65)
+                    self.senior_bonus_deduction = federal_data.get('senior_bonus_deduction', 0)
+                    self.senior_bonus_phaseout_start = federal_data.get('senior_bonus_phaseout_start', 0)
+                    self.senior_bonus_phaseout_rate = federal_data.get('senior_bonus_phaseout_rate', 0.0)
+                    self.senior_bonus_start_year = federal_data.get('senior_bonus_start_year', 2025)
+                    self.senior_bonus_end_year = federal_data.get('senior_bonus_end_year', 2028)
                     self.nii = federal_data.get('net_investment_income_threshold', self.nii)
                     tmp_cg_taxrates = federal_data.get('capital_gains_taxrates', tmp_cg_taxrates)
                 else:
