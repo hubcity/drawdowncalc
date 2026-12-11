@@ -68,15 +68,36 @@ class DDCalc:
         logging.info("Starting PuLP solver...")
         for relTol in relTol_steps:
             self.prob, self.solver, self.objectives = prepare_pulp(mock_args, self.data)
-            # print(f"Searching solution with relTol={relTol}")
-#            self.objectives = [self.objectives[0]] # If you only want the primary objective
-            self.prob.sequentialSolve(self.objectives, relativeTols=[relTol]*len(self.objectives), solver=self.solver)
-            self.status = pulp.LpStatus[self.prob.status]
+            first_obj_failed = False
+
+            for i, obj in enumerate(self.objectives):
+                self.prob.setObjective(obj)
+                self.prob.solve(self.solver)
+                self.status = pulp.LpStatus[self.prob.status]
+
+                if self.prob.status != pulp.LpStatusOptimal:
+                    if i == 0:
+                        first_obj_failed = True
+                    break
+
+                # Add tolerance constraint only when there are subsequent objectives
+                if i < len(self.objectives) - 1:
+                    obj_val = pulp.value(obj)
+                    if obj_val is None:
+                        break
+                    if self.prob.sense == pulp.LpMinimize:
+                        self.prob += obj <= obj_val * relTol, f"Sequence_Objective_{i}"
+                    else:
+                        bound = obj_val * relTol if obj_val >= 0 else obj_val / relTol
+                        self.prob += obj >= bound, f"Sequence_Objective_{i}"
+
             if self.status == "Optimal":
                 logging.info(f"Found solution with relTol={relTol}")
                 break
             else:
                 logging.info(f"Solver status: {self.status} with relTol={relTol}")
+                if first_obj_failed or len(self.objectives) <= 1:
+                    break
                 if relTol != relTol_steps[-1]:
                     logging.info("Trying with a less strict tolerance...")
 
@@ -96,8 +117,12 @@ class DDCalc:
 
         # Not Solved can occur with time limit but might have a feasible solution
         if self.prob.status not in [pulp.LpStatusOptimal, pulp.LpStatusNotSolved]:
-             logging.info(f"Solver did not find an optimal/feasible solution (Status: {self.status}).")
-             return None
+            logging.info(f"Solver did not find an optimal/feasible solution (Status: {self.status}).")
+            return None
+
+        if self.prob.status == pulp.LpStatusNotSolved and pulp.value(self.prob.objective) is None:
+            logging.info("Solver timed out without finding a feasible solution.")
+            return None
 
         # Create a minimal mock 'args' for retrieve_results if needed
         # Often, retrieve_results might only need S and prob

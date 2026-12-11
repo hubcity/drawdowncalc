@@ -81,6 +81,11 @@ def calculate_plan():
                     no_conversions=no_conversions_val,
                     no_conversions_after_socsec=no_conversions_after_socsec_val)
         results = ddcalc.get_results() # Assuming get_results() returns serializable data
+        if results is None:
+            return jsonify({
+                "error": f"No feasible plan found (solver status: {ddcalc.status})",
+                "status": ddcalc.status
+            }), 422
 #       logging.debug(jsonify(results))
         return jsonify(results)
     except Exception as e:
