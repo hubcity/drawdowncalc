@@ -1,4 +1,5 @@
 import os
+import sys
 import json
 from flask import Flask, request, jsonify
 from flask_cors import CORS # Import CORS
@@ -105,7 +106,11 @@ def report_error():
     if report_data is None:
         return jsonify({"error": "Invalid JSON"}), 400
 
-    logging.error(f"User error report: {json.dumps(report_data)}")
+    print(json.dumps({
+        "severity": "ERROR",
+        "message": "User error report",
+        "report": report_data,
+    }), file=sys.stderr, flush=True)
     return "", 204
 
 def main():
