@@ -1,4 +1,5 @@
 import os
+import json
 from flask import Flask, request, jsonify
 from flask_cors import CORS # Import CORS
 import traceback
@@ -91,6 +92,21 @@ def calculate_plan():
     except Exception as e:
         traceback.print_exc() # Print detailed error to server console
         return jsonify({"error": f"Calculation failed: {str(e)}"}), 500
+
+@app.route('/report-error', methods=['POST'])
+def report_error():
+    """
+    Accepts an opt-in user error report as JSON and logs it as an error.
+    """
+    if not request.is_json:
+        return jsonify({"error": "Request must be JSON"}), 400
+
+    report_data = request.get_json(silent=True)
+    if report_data is None:
+        return jsonify({"error": "Invalid JSON"}), 400
+
+    logging.error(f"User error report: {json.dumps(report_data)}")
+    return "", 204
 
 def main():
     """Entry point for running the Flask server."""
